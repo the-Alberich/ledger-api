@@ -29,15 +29,7 @@ conduit/
 ├── docs/
 │   ├── plan.md             ← this file
 │   └── adr/
-│       ├── 0001-framework.md
-│       ├── 0002-testing.md
-│       ├── 0003-validation.md
-│       ├── 0004-project-structure.md
-│       ├── 0005-error-codes.md
-│       ├── 0006-linting.md
-│       ├── 0007-configuration.md
-│       ├── 0008-security.md
-│       └── 0009-concurrency.md
+│       └── <xxxx-architecture_decision_record>.md
 ├── src/
 │   ├── index.ts            # Server entry — binds port, logs effective config
 │   ├── app.ts              # Express app — no listen(), importable for tests; hosts error handler
@@ -185,13 +177,13 @@ All error responses use a consistent shape:
 
 ## Test Coverage
 
-### ledger.test.ts (unit)
+### ledger.test.ts
 - All 4 direction combinations from the spec table (in cents)
 - Multi-entry balanced and unbalanced cases
 - Non-zero starting balances
 - Float precision: `0.10 + 0.20 = 0.30` in cents arithmetic
 
-### accounts.test.ts (integration)
+### accounts.test.ts
 - Create with generated id
 - Create with provided id and name
 - Create with initial balance
@@ -202,7 +194,7 @@ All error responses use a consistent shape:
 - GET: 404 on unknown id
 - GET: 400 on malformed (non-UUID) path param
 
-### transactions.test.ts (integration)
+### transactions.test.ts
 - Happy path: balanced transaction, balances updated correctly
 - Opposite-direction entries decrease balance
 - Decimal dollar amounts round-trip correctly
@@ -217,11 +209,11 @@ All error responses use a consistent shape:
 - GET: 404 on unknown transaction
 - GET: 400 on malformed (non-UUID) path param
 
-### app.test.ts (integration)
+### app.test.ts
 - GET /health → 200 `{ status: 'ok' }`
 - Malformed JSON body → 400
 
-### overflow.test.ts (integration)
+### overflow.test.ts
 - POST /accounts: accepts initial balance at the $90T cap
 - POST /accounts: rejects initial balance above the cap with 400
 - POST /transactions: accepts entry amounts at the cap
@@ -251,7 +243,7 @@ All error responses use a consistent shape:
 
 1. `nvm use && npm install` — correct Node version, clean install
 2. `npm run dev` — server starts on port 5000; config summary logged
-3. Run example curls from spec verbatim — responses match
+3. Run example curls from spec verbatim — responses should match
 4. `npm test` — all 38 tests pass across 5 test files
 5. `npm run build` — no TypeScript errors
 6. `npm run check` — typecheck + lint clean (one pre-existing non-null assertion warning in transactions.ts, intentional and commented)
