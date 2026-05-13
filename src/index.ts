@@ -1,8 +1,10 @@
 import app from './app.js';
+import { config, configSummary } from './config.js';
 
-const PORT = process.env.PORT ?? 5000;
+// eslint-disable-next-line no-console
+console.log(`Config: ${configSummary}`);
 
-app.listen(PORT, () => {
+app.listen(config.port, () => {
   // eslint-disable-next-line no-console
-  console.log(`Ledger API running on http://localhost:${PORT}`);
+  console.log(`Ledger API running on http://localhost:${config.port}`);
 });

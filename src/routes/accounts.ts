@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { BadRequestError, ConflictError, NotFoundError } from '../errors.js';
-import { CreateAccountSchema } from '../schemas.js';
+import { CreateAccountSchema, paramIdSchema } from '../schemas.js';
 import { serializeAccount } from '../serializers.js';
 import { accounts } from '../storage/memory.js';
 
@@ -32,6 +32,11 @@ router.post('/', (req, res, next) => {
 });
 
 router.get('/:id', (req, res, next) => {
+  const parseResult = paramIdSchema.safeParse(req.params.id);
+  if (!parseResult.success) {
+    return next(new BadRequestError(parseResult.error.issues[0].message));
+  }
+
   const account = accounts.get(req.params.id);
   if (!account) {
     return next(new NotFoundError(`Account '${req.params.id}' not found`));

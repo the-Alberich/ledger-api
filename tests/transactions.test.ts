@@ -196,4 +196,10 @@ describe('GET /transactions/:id', () => {
     expect(res.status).toBe(404);
     expect(res.body).toHaveProperty('error');
   });
+
+  it('returns 400 for a malformed (non-UUID) id in the path', async () => {
+    const res = await request(app).get('/transactions/not-a-uuid');
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
+  });
 });

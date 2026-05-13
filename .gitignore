@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.env
 
 # Local only — not part of the submission
 CHALLENGE.md

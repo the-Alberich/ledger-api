@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { config } from './config.js';
 
 const direction = z.enum(['debit', 'credit']);
 
@@ -22,8 +23,26 @@ const dollarsToCents = (dollars: number): number => Math.round(dollars * 100);
 export const MAX_AMOUNT_DOLLARS = 90_000_000_000_000;
 const MAX_AMOUNT_MESSAGE = 'Amount exceeds maximum supported value of $90 trillion';
 
+/**
+ * ID schema: UUID-format in strict mode (default), any non-empty string up to
+ * 255 characters in permissive mode. Controlled by ID_VALIDATION env var.
+ * Also used for path parameter validation — see paramIdSchema below.
+ */
+const idSchema =
+  config.idValidation === 'uuid'
+    ? z.string().uuid('id must be a valid UUID')
+    : z.string().min(1, 'id must not be empty').max(255, 'id must not exceed 255 characters');
+
+/**
+ * Validates path parameter IDs (e.g. GET /accounts/:id).
+ * Enforces the same format constraint as body id fields so the two modes
+ * stay in sync: in uuid mode, non-UUID path params return 400; in any mode,
+ * any non-empty string is accepted.
+ */
+export const paramIdSchema = idSchema;
+
 export const CreateAccountSchema = z.object({
-  id: z.string().uuid().optional(),
+  id: idSchema.optional(),
   name: z.string().optional(),
   balance: z
     .number()
@@ -35,19 +54,19 @@ export const CreateAccountSchema = z.object({
 });
 
 export const CreateTransactionSchema = z.object({
-  id: z.string().uuid().optional(),
+  id: idSchema.optional(),
   name: z.string().optional(),
   entries: z
     .array(
       z.object({
-        id: z.string().uuid().optional(),
+        id: idSchema.optional(),
         direction,
         amount: z
           .number()
           .positive()
           .max(MAX_AMOUNT_DOLLARS, MAX_AMOUNT_MESSAGE)
           .transform(dollarsToCents),
-        account_id: z.string().uuid(),
+        account_id: idSchema,
       }),
     )
     .min(2, 'A transaction must have at least two entries'),

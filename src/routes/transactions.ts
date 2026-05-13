@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { applyEntry, isBalanced } from '../engine/ledger.js';
 import { BadRequestError, ConflictError, NotFoundError, UnprocessableError } from '../errors.js';
-import { CreateTransactionSchema } from '../schemas.js';
+import { CreateTransactionSchema, paramIdSchema } from '../schemas.js';
 import { serializeTransaction } from '../serializers.js';
 import { accounts, transactions } from '../storage/memory.js';
 import type { Entry } from '../types.js';
@@ -76,7 +76,12 @@ router.post('/', (req, res, next) => {
   }));
 
   for (const entry of entries) {
-    const account = accounts.get(entry.account_id)!; // safe: all account_ids validated above
+    const account = accounts.get(entry.account_id);
+    if (!account) {
+      // Unreachable: all account_ids were validated above. If this throws,
+      // it is an invariant violation — a programming error, not a client error.
+      throw new Error(`Invariant violation: account '${entry.account_id}' not found`);
+    }
     account.balance = applyEntry(account.direction, entry.direction, account.balance, entry.amount);
   }
 
@@ -91,6 +96,11 @@ router.post('/', (req, res, next) => {
 });
 
 router.get('/:id', (req, res, next) => {
+  const parseResult = paramIdSchema.safeParse(req.params.id);
+  if (!parseResult.success) {
+    return next(new BadRequestError(parseResult.error.issues[0].message));
+  }
+
   const transaction = transactions.get(req.params.id);
   if (!transaction) {
     return next(new NotFoundError(`Transaction '${req.params.id}' not found`));
