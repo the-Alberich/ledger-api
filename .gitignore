@@ -1,0 +1,6 @@
+node_modules/
+dist/
+
+# Local only — not part of the submission
+CHALLENGE.md
+docs/status.md
