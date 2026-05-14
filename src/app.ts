@@ -1,6 +1,7 @@
 import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import { AppError } from './errors.js';
+import adminRouter from './routes/admin.js';
 import accountsRouter from './routes/accounts.js';
 import transactionsRouter from './routes/transactions.js';
 
@@ -10,6 +11,7 @@ app.use(express.json());
 
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 
+app.use('/admin', adminRouter);
 app.use('/accounts', accountsRouter);
 app.use('/transactions', transactionsRouter);
 
