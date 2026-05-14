@@ -38,6 +38,13 @@ Environment variables can be passed at runtime:
 PORT=8080 ID_VALIDATION=any docker compose up --build
 ```
 
+Once running, the demo and seed scripts work against it without any changes — both target `http://localhost:5000` by default:
+
+```bash
+./scripts/curl-demo.sh
+npm run seed
+```
+
 ## Configuration
 
 Copy `.env.example` to `.env` and set any overrides:
@@ -78,19 +85,21 @@ See [`docs/adr/0007-configuration.md`](docs/adr/0007-configuration.md) for the r
 
 ## Demo
 
-With the server running, execute the full happy path plus error cases in one command:
+**`scripts/curl-demo.sh`** — walks the full happy path against a running server: health check, create two accounts, post a balanced transaction, verify both balances updated, retrieve the transaction by ID, then two error cases (unbalanced entries → 422, unknown account → 404).
 
 ```bash
 ./scripts/curl-demo.sh              # targets http://localhost:5000
 ./scripts/curl-demo.sh http://host  # custom base URL
 ```
 
-To populate the API with a canonical set of accounts and transactions for manual exploration:
+**`scripts/seed.ts`** — creates four accounts (Checking, Savings, Revenue, Expenses) and three transactions (customer payment, office supplies, transfer to savings), then prints final balances. Uses fixed IDs — safe to run against a fresh server; duplicate runs against an existing server will log 409s and continue.
 
 ```bash
 npm run seed                        # targets http://localhost:5000
 BASE_URL=http://host npm run seed   # custom base URL
 ```
+
+NOTE: The demo and seed scripts use different fixed IDs and can be run against the same server instance without conflict.
 
 ## Tests
 
