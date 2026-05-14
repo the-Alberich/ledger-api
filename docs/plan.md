@@ -1,8 +1,8 @@
-# Implementation Plan: Conduit Double-Entry Ledger API
+# Implementation Plan: Double-Entry Ledger API
 
 ## Overview
 
-Build a TypeScript/Node.js REST API implementing a double-entry accounting ledger, per the Conduit BE challenge spec. In-memory storage only. Full test coverage. ADRs documenting key decisions.
+Build a TypeScript/Node.js REST API implementing a double-entry accounting ledger, per the spec. In-memory storage only. Full test coverage. ADRs documenting key decisions.
 
 **Enhancements beyond spec:** integer cents representation (eliminates IEEE 754 float errors), $90 trillion amount cap (principled `Number.MAX_SAFE_INTEGER` bound), configurable ID validation (UUID strict / any-string permissive), `GET /transactions/:id`, strict ESLint (type-checked rules), structured security analysis.
 
@@ -25,7 +25,7 @@ Full rationale captured in `docs/adr/`.
 ## Project Structure
 
 ```
-conduit/
+root/
 ├── docs/
 │   ├── plan.md             ← this file
 │   └── adr/

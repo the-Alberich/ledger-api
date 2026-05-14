@@ -1,4 +1,4 @@
-# Conduit Ledger API
+# Ledger API
 
 A double-entry accounting ledger implemented as a TypeScript/Node.js REST API.
 
@@ -25,6 +25,18 @@ npm start
 ```
 
 The server listens on port `5000` by default. Override with the `PORT` environment variable.
+
+## Docker
+
+```bash
+docker compose up --build   # build and start on port 5000
+```
+
+Environment variables can be passed at runtime:
+
+```bash
+PORT=8080 ID_VALIDATION=any docker compose up --build
+```
 
 ## Configuration
 
@@ -63,6 +75,22 @@ curl http://localhost:5000/accounts/account-checking
 Effective configuration (values and sources) is logged at startup.
 
 See [`docs/adr/0007-configuration.md`](docs/adr/0007-configuration.md) for the rationale behind the configuration design and the 255-character cap.
+
+## Demo
+
+With the server running, execute the full happy path plus error cases in one command:
+
+```bash
+./scripts/curl-demo.sh              # targets http://localhost:5000
+./scripts/curl-demo.sh http://host  # custom base URL
+```
+
+To populate the API with a canonical set of accounts and transactions for manual exploration:
+
+```bash
+npm run seed                        # targets http://localhost:5000
+BASE_URL=http://host npm run seed   # custom base URL
+```
 
 ## Tests
 
