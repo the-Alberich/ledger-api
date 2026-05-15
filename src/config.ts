@@ -5,6 +5,7 @@ export type IdValidation = 'uuid' | 'any';
 interface AppConfig {
   port: string | number;
   idValidation: IdValidation;
+  logLevel: string;
 }
 
 function source(envKey: string): string {
@@ -16,7 +17,9 @@ const idValidation: IdValidation =
 
 const port: string | number = process.env.PORT ?? 5000;
 
-export const config: AppConfig = { port, idValidation };
+const logLevel = process.env.LOG_LEVEL ?? 'info';
+
+export const config: AppConfig = { port, idValidation, logLevel };
 
 /**
  * Human-readable summary of effective configuration values and their sources.
@@ -25,4 +28,5 @@ export const config: AppConfig = { port, idValidation };
 export const configSummary = [
   `PORT=${String(port)} (${source('PORT')})`,
   `ID_VALIDATION=${idValidation} (${source('ID_VALIDATION')})`,
+  `LOG_LEVEL=${logLevel} (${source('LOG_LEVEL')})`,
 ].join(', ');
